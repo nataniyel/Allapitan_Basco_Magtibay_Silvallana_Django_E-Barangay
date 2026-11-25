@@ -1,0 +1,15 @@
+<article class="card doc-card">
+  <span class="doc-icon">{% include "partials/icon.html" with name=d.icon %}</span>
+  <h3>{{ d.name }}</h3>
+  <div class="doc-meta">
+    {% if d.fee %}<span class="pill pill-fee">₱{{ d.fee|floatformat:2 }}</span>{% else %}<span class="pill pill-free">FREE</span>{% endif %}
+    <span class="pill">{% include "partials/icon.html" with name="clock" %} {{ d.processing_label }}</span>
+  </div>
+  <p>{{ d.short_description }}</p>
+  {% if show_reqs %}
+    <div><strong>What to prepare:</strong>
+      <ul class="reqs">{% for req in d.requirements_list %}<li>{{ req }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+  <a class="btn btn-primary" href="{% url 'documents:request_new' %}?doc={{ d.slug }}">Request this document {% include "partials/icon.html" with name="arrow-right" %}</a>
+</article>

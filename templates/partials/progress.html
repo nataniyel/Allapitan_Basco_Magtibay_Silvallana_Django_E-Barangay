@@ -1,0 +1,14 @@
+{% if r.is_closed_early %}
+  <div class="alert {% if r.status == 'rejected' %}alert-error{% else %}alert-info{% endif %}" role="status">
+    {% include "partials/icon.html" with name=r.status_icon %}<span>{{ r.status_help }}</span>
+  </div>
+{% else %}
+  <ol class="progress" aria-label="Request progress">
+    {% for s in r.progress_steps %}
+      <li class="{{ s.state }}"{% if s.state == 'current' %} aria-current="step"{% endif %}>
+        <span class="dot">{% if s.state == 'done' %}{% include "partials/icon.html" with name="check" %}{% else %}{{ s.number }}{% endif %}</span>
+        {{ s.label }}
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Enter Your Code{% endblock %}
+{% block content %}
+<div class="narrow">
+  <a class="back-link" href="{% url 'accounts:change_email' %}">{% include "partials/icon.html" with name="arrow-left" %} Use a different email</a>
+  <div class="card">
+    <h1 style="font-size:1.8rem">Check your email</h1>
+    <p>We sent a 6-digit code to <strong>{{ masked_email }}</strong>. It works for {{ ttl_minutes }} minutes.</p>
+
+    {% if demo_code %}
+      <div class="demo-box"><strong>Demo mode:</strong> your code is <code>{{ demo_code }}</code><br><small>This box only shows while testing. It never appears on a live site.</small></div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/field.html" with field=form.code %}
+      <button type="submit" class="btn btn-primary btn-lg btn-block">{% include "partials/icon.html" with name="check-circle" %} Confirm and continue</button>
+    </form>
+
+    <hr style="border:0;border-top:2px solid var(--line);margin:1.5rem 0">
+    <p class="muted" data-countdown="{{ resend_wait }}" data-countdown-label>Did not get the code? You can ask for a new one.</p>
+    <form method="post" action="{% url 'accounts:resend' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-block" data-resend-btn>Send a new code</button>
+    </form>
+    <p class="muted" style="margin:1rem 0 0;font-size:.92rem">{% include "partials/icon.html" with name="info" %} Tip: look in your spam or junk folder. Never tell your code to anyone.</p>
+  </div>
+</div>
+{% endblock %}

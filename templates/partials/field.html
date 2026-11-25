@@ -1,0 +1,6 @@
+<div class="field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span><span class="visually-hidden">(required)</span>{% endif %}</label>
+  {% if field.help_text %}<p class="hint">{{ field.help_text }}</p>{% endif %}
+  {{ field }}
+  {% for error in field.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ error }}</span></p>{% endfor %}
+</div>

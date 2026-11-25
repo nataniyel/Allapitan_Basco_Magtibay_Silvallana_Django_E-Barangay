@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Request {{ r.reference }}{% endblock %}
+{% block content %}
+<div class="mid">
+  <a class="back-link no-print" href="{% url 'documents:dashboard' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to my requests</a>
+
+  {% if just_submitted %}
+    <div class="alert alert-success no-print" role="status">{% include "partials/icon.html" with name="check-circle" %}<span>Your request was sent! Please save or screenshot the QR stub below. We also emailed you a confirmation.</span></div>
+  {% endif %}
+
+  <div class="page-head no-print">
+    <div class="row"><span class="ref">{{ r.reference }}</span>{% include "partials/status_badge.html" %}</div>
+    <h1 style="margin-top:.6rem">{{ r.document_type.name }}</h1>
+  </div>
+
+  <div class="card no-print">
+    {% include "partials/progress.html" %}
+    {% if not r.is_closed_early %}<div class="helpline">{% include "partials/icon.html" with name="info" %}<span>{{ r.status_help }}</span></div>{% endif %}
+    {% if r.staff_remarks %}
+      <div class="alert alert-warning" style="margin:1rem 0 0">{% include "partials/icon.html" with name="mail" %}<span><strong>Note from the barangay:</strong> {{ r.staff_remarks }}</span></div>
+    {% endif %}
+  </div>
+
+  {% if not r.is_closed_early %}
+  <section class="section" aria-labelledby="stub-title">
+    <h2 id="stub-title" class="no-print">Your QR claim stub</h2>
+    <div class="stub">
+      <span class="stub-tag">{{ BARANGAY.NAME|upper }} · CLAIM STUB</span>
+      <div class="stub-qr">{{ qr }}</div>
+      <div class="stub-ref">{{ r.reference }}</div>
+      <div class="stub-doc">{{ r.document_type.name }}</div>
+      <dl>
+        <dt>Name</dt><dd>{{ r.full_name }}</dd>
+        <dt>Pickup day</dt><dd>{{ r.pickup_date|date:"D, M j, Y" }}</dd>
+        <dt>Time</dt><dd>{{ r.get_pickup_slot_display }}</dd>
+        <dt>Pay at window</dt><dd>{% if r.fee %}₱{{ r.fee|floatformat:2 }}{% else %}Free{% endif %}</dd>
+      </dl>
+    </div>
+    <p class="muted center no-print" style="margin-top:1rem">Show this at the <strong>Priority Window</strong> at the Barangay Hall. Bring the same valid ID you uploaded.</p>
+    <div class="row no-print" style="justify-content:center">
+      <button type="button" class="btn btn-secondary" data-print>{% include "partials/icon.html" with name="print" %} Print my stub</button>
+      <a class="btn btn-primary" href="{% url 'documents:dashboard' %}">Done, go to my requests</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="section no-print">
+    <h2>Request details</h2>
+    <div class="card"><dl class="kv">
+      <dt>Reason</dt><dd>{{ r.purpose }}</dd>
+      <dt>Name</dt><dd>{{ r.full_name }}</dd>
+      <dt>Mobile</dt><dd>{{ r.mobile }}</dd>
+      <dt>Address</dt><dd>{{ r.address }}</dd>
+      <dt>Date of birth</dt><dd>{{ r.birth_date|date:"F j, Y" }}</dd>
+      <dt>Submitted</dt><dd>{{ r.created_at|date:"F j, Y, g:i A" }}</dd>
+    </dl></div>
+  </section>
+
+  <section class="section no-print">
+    <h2>History</h2>
+    <div class="card"><ul class="timeline">
+      {% for log in logs %}
+        <li><strong>{{ log.get_status_display }}</strong>
+          {% if log.note %}<br><span class="muted">{{ log.note }}</span>{% endif %}<br><time>{{ log.created_at|date:"M j, Y · g:i A" }}</time></li>
+      {% endfor %}
+    </ul></div>
+  </section>
+
+  {% if r.is_cancellable %}
+    <form method="post" action="{% url 'documents:request_cancel' r.reference %}" class="no-print" style="margin-top:1.5rem" data-confirm="Cancel this request? This cannot be undone.">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">{% include "partials/icon.html" with name="x" %} Cancel this request</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

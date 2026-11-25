@@ -1,0 +1,90 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Document Requests{% endblock %} · {{ BARANGAY.NAME }} e-Services</title>
+  <meta name="description" content="Request barangay clearances and certificates online, then claim them at the Barangay Hall with your QR stub.">
+  <meta name="theme-color" content="#0b3d91">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+{% include "partials/icons.html" %}
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header no-print">
+  <div class="container header-inner">
+    <a class="brand" href="{% url 'documents:home' %}">
+      <span class="seal" aria-hidden="true">SEAL</span>
+      <span class="brand-text"><strong>{{ BARANGAY.NAME }}</strong><span>e-Services · Document Requests</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      {% include "partials/icon.html" with name="menu" %} Menu
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'documents:staff_queue' %}" {% if request.resolver_match.url_name == 'staff_queue' or request.resolver_match.url_name == 'staff_detail' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="list" %} Request Queue</a>
+        <span class="user-chip">{% include "partials/icon.html" with name="shield" %} Staff · {{ user.email }}</span>
+      {% elif user.is_authenticated %}
+        <a href="{% url 'documents:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="home" %} My Requests</a>
+        <a href="{% url 'documents:request_new' %}" {% if request.resolver_match.url_name == 'request_new' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="plus" %} New Request</a>
+        <a href="{% url 'documents:track' %}" {% if request.resolver_match.url_name == 'track' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="search" %} Track</a>
+        <span class="user-chip">{% include "partials/icon.html" with name="user" %} {{ user.first_name }}</span>
+      {% else %}
+        <a href="{% url 'documents:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'documents:services' %}" {% if request.resolver_match.url_name == 'services' %}aria-current="page"{% endif %}>Services &amp; Fees</a>
+        <a href="{% url 'documents:how_it_works' %}" {% if request.resolver_match.url_name == 'how_it_works' %}aria-current="page"{% endif %}>How It Works</a>
+        <a href="{% url 'documents:track' %}" {% if request.resolver_match.url_name == 'track' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="search" %} Track a Request</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+          <button type="submit" class="linklike">{% include "partials/icon.html" with name="logout" %} Sign Out</button>
+        </form>
+      {% else %}
+        <a class="btn btn-secondary btn-sm" href="{% url 'accounts:login' %}">Sign In</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Sign Up</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  {% if messages %}
+    <div class="container" aria-live="polite">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" role="status">
+          {% if message.tags == 'success' %}{% include "partials/icon.html" with name="check-circle" %}{% elif message.tags == 'error' or message.tags == 'warning' %}{% include "partials/icon.html" with name="alert" %}{% else %}{% include "partials/icon.html" with name="info" %}{% endif %}
+          <span>{{ message }}</span>
+          <button type="button" class="close" data-dismiss aria-label="Close message">×</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer no-print">
+  <div class="container footer-grid">
+    <div>
+      <h2>Need help? Visit us</h2>
+      <p>{% include "partials/icon.html" with name="pin" %} {{ BARANGAY.HALL_ADDRESS }}</p>
+      <p>{% include "partials/icon.html" with name="clock" %} {{ BARANGAY.HALL_HOURS }}</p>
+      <p>{% include "partials/icon.html" with name="phone" %} {{ BARANGAY.PHONE }}</p>
+    </div>
+    <div>
+      <h2>Quick links</h2>
+      <p><a href="{% url 'documents:services' %}">Services &amp; Fees</a></p>
+      <p><a href="{% url 'documents:how_it_works' %}">How It Works</a></p>
+      <p><a href="{% url 'documents:track' %}">Track a Request</a></p>
+      <p><a href="{% url 'documents:privacy' %}">Data Privacy Notice (RA 10173)</a></p>
+    </div>
+    <div>
+      <h2>{{ BARANGAY.NAME }}</h2>
+      <p>Official Barangay Document Request System.</p>
+      <p>We will never ask for your code or password by phone, text or chat.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

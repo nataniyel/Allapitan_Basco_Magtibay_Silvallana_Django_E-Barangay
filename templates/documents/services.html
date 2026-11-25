@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Services &amp; Fees{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <h1>Services &amp; Fees</h1>
+    <p>Here is everything you can request online, what it costs, and what to prepare. Fees are paid at the Barangay Hall window when you claim your document. There is no online payment.</p>
+  </div>
+  <div class="grid grid-2">
+    {% for d in documents %}{% include "documents/_doc_card.html" with show_reqs=True %}{% endfor %}
+  </div>
+  <p class="muted" style="margin-top:1.2rem">Fees and requirements are set by your barangay and may change. When in doubt, call {{ BARANGAY.PHONE }}.</p>
+</div>
+{% endblock %}

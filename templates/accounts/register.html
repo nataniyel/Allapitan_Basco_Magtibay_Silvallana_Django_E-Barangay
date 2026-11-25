@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Create an Account{% endblock %}
+{% block content %}
+<div class="narrow">
+  <a class="back-link" href="{% url 'documents:home' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to home</a>
+  <div class="card">
+    <div class="tabs2" role="navigation" aria-label="Sign in or sign up">
+      <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Already registered? Sign In</a>
+      <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" aria-current="page">Sign Up</a>
+    </div>
+    <h1 style="font-size:1.8rem">Create your resident account</h1>
+    <p class="muted">Tell us a little about you. We will email a code to confirm your email address.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/field.html" with field=form.full_name %}
+      {% include "partials/field.html" with field=form.address %}
+      {% include "partials/field.html" with field=form.email %}
+      <div class="field{% if form.consent.errors %} has-error{% endif %}">
+        <div class="check">
+          {{ form.consent }}
+          <label for="{{ form.consent.id_for_label }}">{{ form.consent.label }} <a href="{% url 'documents:privacy' %}" target="_blank" rel="noopener">Read the Data Privacy Notice</a></label>
+        </div>
+        {% for error in form.consent.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ error }}</span></p>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">{% include "partials/icon.html" with name="mail" %} Send my verification code</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

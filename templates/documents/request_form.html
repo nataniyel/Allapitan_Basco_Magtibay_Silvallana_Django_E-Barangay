@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}New Document Request{% endblock %}
+{% block content %}
+<div class="mid">
+  <a class="back-link" href="{% url 'documents:dashboard' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to my requests</a>
+  <div class="page-head"><h1>New document request</h1><p>Just 3 short parts. You can go back at any time.</p></div>
+
+  <ol class="wizard-steps" aria-label="Steps">
+    <li><span class="n">1</span><span class="t">Document</span></li>
+    <li><span class="n">2</span><span class="t">Your details</span></li>
+    <li><span class="n">3</span><span class="t">Pickup &amp; review</span></li>
+  </ol>
+
+  {% if form.errors %}
+    <div class="alert alert-error" role="alert">{% include "partials/icon.html" with name="alert" %}<span>Some answers need your attention. We opened the part that needs fixing.</span></div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="card" data-wizard data-start-step="{{ start_step }}" novalidate>
+    {% csrf_token %}
+
+    <!-- STEP 1 -->
+    <section class="wizard-step" data-step="1">
+      <h2>Which document do you need?</h2>
+      <div class="field{% if form.document_type.errors %} has-error{% endif %}">
+        <div class="choices">
+          {% for d in documents %}
+            <label class="choice">
+              <input type="radio" name="document_type" value="{{ d.pk }}" required
+                     data-days="{{ d.processing_days }}" data-name="{{ d.name }}"
+                     data-fee="{% if d.fee %}₱{{ d.fee|floatformat:2 }}{% else %}Free{% endif %}"
+                     {% if form.document_type.value|stringformat:"s" == d.pk|stringformat:"s" %}checked{% endif %}>
+              <span class="choice-body">
+                <span class="tick">{% include "partials/icon.html" with name="check" %}</span>
+                <span><strong>{{ d.name }}</strong><small>{{ d.processing_label }} · {{ d.short_description|truncatechars:70 }}</small></span>
+                <span class="price">{% if d.fee %}₱{{ d.fee|floatformat:2 }}{% else %}FREE{% endif %}</span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for e in form.document_type.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ e }}</span></p>{% endfor %}
+      </div>
+
+      <div class="field{% if form.purpose_choice.errors %} has-error{% endif %}">
+        <label for="id_purpose_choice">{{ form.purpose_choice.label }} <span class="req" aria-hidden="true">*</span></label>
+        <select id="id_purpose_choice" name="purpose_choice" required>
+          {% for value, label in form.fields.purpose_choice.choices %}
+            <option value="{{ value }}" {% if form.purpose_choice.value == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% for e in form.purpose_choice.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ e }}</span></p>{% endfor %}
+      </div>
+      <div data-other-wrap hidden>{% include "partials/field.html" with field=form.purpose_other %}</div>
+
+      <div class="form-actions"><span></span><button type="button" class="btn btn-primary btn-lg" data-next>Next: Your details {% include "partials/icon.html" with name="arrow-right" %}</button></div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="wizard-step" data-step="2" hidden>
+      <h2>Please check your details</h2>
+      <p class="muted">We filled in what we know. Please correct anything that is wrong.</p>
+      {% include "partials/field.html" with field=form.full_name %}
+      {% include "partials/field.html" with field=form.mobile %}
+      {% include "partials/field.html" with field=form.address %}
+      <div class="field{% if form.birth_date.errors %} has-error{% endif %}">
+        <span class="label" id="dob-label">{{ form.birth_date.label }} <span class="req" aria-hidden="true">*</span></span>
+        <div class="field-inline" role="group" aria-labelledby="dob-label">{{ form.birth_date }}</div>
+        {% for e in form.birth_date.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ e }}</span></p>{% endfor %}
+      </div>
+      <div class="field{% if form.id_file.errors %} has-error{% endif %}">
+        <label for="{{ form.id_file.id_for_label }}">{{ form.id_file.label }} <span class="req" aria-hidden="true">*</span></label>
+        <p class="hint">{{ form.id_file.help_text }} Place the ID flat in good light so every word can be read.</p>
+        {{ form.id_file }}
+        <p class="file-note" data-file-note>{% include "partials/icon.html" with name="check-circle" %}<span></span></p>
+        {% for e in form.id_file.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ e }}</span></p>{% endfor %}
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" data-back>{% include "partials/icon.html" with name="arrow-left" %} Back</button>
+        <button type="button" class="btn btn-primary btn-lg" data-next>Next: Pickup day {% include "partials/icon.html" with name="arrow-right" %}</button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="wizard-step" data-step="3" hidden>
+      <h2>When will you pick it up?</h2>
+      <div class="field{% if form.pickup_date.errors %} has-error{% endif %}">
+        <span class="label" id="date-label">Choose a day <span class="req" aria-hidden="true">*</span></span>
+        <p class="hint">The hall releases documents {{ BARANGAY.HALL_HOURS }}.</p>
+        <p class="hint" data-date-note style="font-weight:700"></p>
+        <div class="date-grid" role="group" aria-labelledby="date-label">
+          {% for o in form.date_options %}
+            <label class="choice">
+              <input type="radio" name="pickup_date" value="{{ o.date|date:'Y-m-d' }}" required
+                     data-n="{{ o.n }}" data-label="{{ o.date|date:'l, F j, Y' }}"
+                     {% if form.pickup_date.value == o.date|date:'Y-m-d' %}checked{% endif %}>
+              <span class="choice-body"><span class="dow">{{ o.date|date:"D" }}</span><span class="dnum">{{ o.date|date:"M j" }}</span></span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for e in form.pickup_date.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ e }}</span></p>{% endfor %}
+      </div>
+
+      <div class="field">
+        <span class="label" id="slot-label">What time is best? <span class="req" aria-hidden="true">*</span></span>
+        <div class="choices" role="radiogroup" aria-labelledby="slot-label">
+          {% for value, label in slot_choices %}
+            <label class="choice">
+              <input type="radio" name="pickup_slot" value="{{ value }}" required data-label="{{ label }}"
+                     {% if form.pickup_slot.value == value %}checked{% endif %}>
+              <span class="choice-body"><span class="tick">{% include "partials/icon.html" with name="check" %}</span><strong>{{ label }}</strong></span>
+            </label>
+          {% endfor %}
+        </div>
+        {% for e in form.pickup_slot.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ e }}</span></p>{% endfor %}
+      </div>
+
+      <div class="summary" aria-label="Request summary">
+        <h3>Please review</h3>
+        <dl>
+          <dt>Document</dt><dd data-sum="doc">-</dd>
+          <dt>Name</dt><dd data-sum="applicant">-</dd>
+          <dt>Reason</dt><dd data-sum="purpose">-</dd>
+          <dt>Pickup day</dt><dd data-sum="date">-</dd>
+          <dt>Time</dt><dd data-sum="slot">-</dd>
+          <dt class="total">Pay at the window</dt><dd class="total" data-sum="fee">-</dd>
+        </dl>
+      </div>
+
+      <div class="field{% if form.confirm.errors %} has-error{% endif %}">
+        <div class="check">{{ form.confirm }}<label for="{{ form.confirm.id_for_label }}">{{ form.confirm.label }}</label></div>
+        {% for e in form.confirm.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ e }}</span></p>{% endfor %}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" data-back>{% include "partials/icon.html" with name="arrow-left" %} Back</button>
+        <button type="submit" class="btn btn-ok btn-lg">{% include "partials/icon.html" with name="check-circle" %} Submit and get my QR stub</button>
+      </div>
+    </section>
+  </form>
+</div>
+{% endblock %}

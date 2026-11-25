@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <span class="eyebrow">{% include "partials/icon.html" with name="shield" %} Official online portal · {{ BARANGAY.NAME }}</span>
+      <h1 id="hero-title">Get your barangay documents without the long lines.</h1>
+      <p class="lead">Ask for a clearance or certificate from home. Pick a day, then claim it at the Barangay Hall with your QR stub. It only takes a few minutes.</p>
+      <div class="cta">
+        <a class="btn btn-primary btn-lg" href="{% url 'documents:request_new' %}">Request a Document {% include "partials/icon.html" with name="arrow-right" %}</a>
+        <a class="btn btn-secondary btn-lg" href="{% url 'accounts:register' %}">{% include "partials/icon.html" with name="user" %} Create an Account</a>
+      </div>
+      <p><a href="{% url 'documents:track' %}">{% include "partials/icon.html" with name="search" %} Already sent a request? Track it here</a></p>
+      <ul class="reassure">
+        <li>{% include "partials/icon.html" with name="check-circle" %} No password to remember</li>
+        <li>{% include "partials/icon.html" with name="check-circle" %} Most documents ready the next open day</li>
+        <li>{% include "partials/icon.html" with name="check-circle" %} Request anytime, 24/7</li>
+      </ul>
+    </div>
+    <aside aria-label="Example of a QR claim stub">
+      <div class="stub">
+        <span class="stub-tag">SAMPLE QR STUB</span>
+        <div class="stub-qr">{{ sample_qr }}</div>
+        <div class="stub-ref">BRGY-2026-0841</div>
+        <div class="stub-doc">Barangay Clearance</div>
+        <dl>
+          <dt>Status</dt><dd>Ready for release</dd>
+          <dt>Where</dt><dd>Priority Window</dd>
+          <dt>Pickup</dt><dd>Your chosen day</dd>
+        </dl>
+      </div>
+    </aside>
+  </section>
+
+  <section class="section" aria-labelledby="how-title">
+    <div class="section-title">
+      <h2 id="how-title">How it works in 3 easy steps</h2>
+      <a href="{% url 'documents:how_it_works' %}">See the full guide {% include "partials/icon.html" with name="arrow-right" %}</a>
+    </div>
+    <div class="grid grid-3 how">
+      <div class="card how-step"><span class="how-num" aria-hidden="true">1</span><div><h3>Sign in with your email</h3><p>We email you a 6-digit code. Type it in. No password needed.</p></div></div>
+      <div class="card how-step"><span class="how-num" aria-hidden="true">2</span><div><h3>Fill in the form</h3><p>Choose your document, check your details, attach a photo of your ID and pick a pickup day.</p></div></div>
+      <div class="card how-step"><span class="how-num" aria-hidden="true">3</span><div><h3>Show your QR stub</h3><p>Bring the QR stub (on your phone or printed) to the Priority Window at the Barangay Hall.</p></div></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="docs-title">
+    <div class="section-title">
+      <h2 id="docs-title">Which document do you need?</h2>
+      <a href="{% url 'documents:services' %}">See fees and requirements {% include "partials/icon.html" with name="arrow-right" %}</a>
+    </div>
+    <div class="grid grid-3">
+      {% for d in documents %}{% include "documents/_doc_card.html" %}{% endfor %}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="help-title">
+    <h2 id="help-title">Prefer to ask in person?</h2>
+    <div class="help-box">
+      <div>{% include "partials/icon.html" with name="pin" %}<span><strong>Barangay Hall</strong><br>{{ BARANGAY.HALL_ADDRESS }}</span></div>
+      <div>{% include "partials/icon.html" with name="clock" %}<span><strong>Open</strong><br>{{ BARANGAY.HALL_HOURS }}</span></div>
+      <div>{% include "partials/icon.html" with name="phone" %}<span><strong>Call us</strong><br>{{ BARANGAY.PHONE }}</span></div>
+    </div>
+    <p class="muted" style="margin-top:.8rem">Staff at the hall are happy to help you or a family member use this website.</p>
+  </section>
+</div>
+{% endblock %}

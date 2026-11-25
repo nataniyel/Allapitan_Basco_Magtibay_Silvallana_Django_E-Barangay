@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Review {{ r.reference }}{% endblock %}
+{% block content %}
+<div class="container">
+  <a class="back-link" href="{% url 'documents:staff_queue' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to the queue</a>
+  <div class="page-head">
+    <div class="row"><span class="ref">{{ r.reference }}</span>{% include "partials/status_badge.html" %}</div>
+    <h1 style="margin-top:.6rem">{{ r.document_type.name }}</h1>
+    <p>{{ r.full_name }} · pickup {{ r.pickup_date|date:"l, M j, Y" }} ({{ r.get_pickup_slot_display }})</p>
+  </div>
+
+  <div class="grid grid-2" style="align-items:start">
+    <div class="stack">
+      <section class="card">
+        <h2>Applicant</h2>
+        <dl class="kv">
+          <dt>Full name</dt><dd>{{ r.full_name }}</dd>
+          <dt>Address</dt><dd>{{ r.address }}</dd>
+          <dt>Mobile</dt><dd>{{ r.mobile }}</dd>
+          <dt>Date of birth</dt><dd>{{ r.birth_date|date:"F j, Y" }}</dd>
+          <dt>Email</dt><dd>{{ r.resident.email }}</dd>
+          <dt>Reason</dt><dd>{{ r.purpose }}</dd>
+          <dt>Fee</dt><dd>{% if r.fee %}₱{{ r.fee|floatformat:2 }}{% else %}Free{% endif %}</dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h2>Uploaded ID</h2>
+        {% if r.id_is_image %}
+          <img class="id-preview" src="{% url 'documents:staff_id' r.reference %}" alt="ID uploaded by {{ r.full_name }}">
+        {% endif %}
+        <p style="margin-top:.8rem"><a class="btn btn-secondary btn-sm" href="{% url 'documents:staff_id' r.reference %}" target="_blank" rel="noopener">{% include "partials/icon.html" with name="eye" %} Open ID in a new tab</a></p>
+        <p class="muted" style="font-size:.9rem">Please check the ID matches the name and address above.</p>
+      </section>
+    </div>
+
+    <div class="stack">
+      <form method="post" class="card" novalidate>
+        {% csrf_token %}
+        <h2>Update status</h2>
+        <fieldset class="field" style="border:0;padding:0">
+          <legend class="label">Choose the new status</legend>
+          <div class="choices">
+            {% for value, label in form.fields.status.choices %}
+              <label class="choice">
+                <input type="radio" name="status" value="{{ value }}" {% if form.status.value == value %}checked{% endif %}>
+                <span class="choice-body"><span class="tick">{% include "partials/icon.html" with name="check" %}</span><strong>{{ label }}</strong></span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for e in form.status.errors %}<p class="error-text" role="alert">{{ e }}</p>{% endfor %}
+        </fieldset>
+        {% include "partials/field.html" with field=form.staff_remarks %}
+        <button class="btn btn-ok btn-lg btn-block" type="submit">{% include "partials/icon.html" with name="check-circle" %} Save update</button>
+        <p class="muted" style="margin:.8rem 0 0;font-size:.9rem">The resident is emailed when the status changes.</p>
+      </form>
+
+      <section class="card">
+        <h2>History</h2>
+        <ul class="timeline">
+          {% for log in logs %}
+            <li><strong>{{ log.get_status_display }}</strong>
+              {% if log.changed_by %}<span class="muted"> · {{ log.changed_by.full_name }}</span>{% endif %}
+              {% if log.note %}<br><span class="muted">{{ log.note }}</span>{% endif %}<br><time>{{ log.created_at|date:"M j, Y · g:i A" }}</time></li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block content %}
+<div class="narrow">
+  <a class="back-link" href="{% url 'documents:home' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to home</a>
+  <div class="card">
+    <div class="tabs2" role="navigation" aria-label="Sign in or sign up">
+      <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" aria-current="page">Sign In</a>
+      <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">New here? Sign Up</a>
+    </div>
+    <h1 style="font-size:1.8rem">Sign in</h1>
+    <p class="muted">We will email you a 6-digit code. No password needed.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <fieldset class="field" style="border:0;padding:0;margin:0 0 1.3rem">
+        <legend class="label">I am signing in as</legend>
+        <div class="segmented">
+          {% for value, label in form.fields.role.choices %}
+            <label class="choice">
+              <input type="radio" name="role" value="{{ value }}" {% if form.role.value == value %}checked{% endif %}>
+              <span class="choice-body"><span class="tick">{% include "partials/icon.html" with name="check" %}</span>{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% include "partials/field.html" with field=form.email %}
+      {% if no_account %}
+        <p class="alert alert-info">{% include "partials/icon.html" with name="info" %}<span>New to this website? <a href="{% url 'accounts:register' %}">Create your account here</a>. It only takes a minute.</span></p>
+      {% endif %}
+      <button type="submit" class="btn btn-primary btn-lg btn-block">{% include "partials/icon.html" with name="mail" %} Send me a sign-in code</button>
+    </form>
+    <p class="muted center" style="margin:1.2rem 0 0;font-size:.9rem">{% include "partials/icon.html" with name="lock" %} Your details are protected. <a href="{% url 'documents:privacy' %}">Data Privacy Notice</a></p>
+  </div>
+</div>
+{% endblock %}

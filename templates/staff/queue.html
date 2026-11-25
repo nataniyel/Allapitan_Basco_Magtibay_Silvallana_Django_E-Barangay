@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Request Queue{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="eyebrow">Barangay Secretariat</span>
+    <h1>Document request queue</h1>
+  </div>
+
+  <form method="get" class="card card-tight" role="search">
+    <label for="q" class="label" style="font-weight:700">Find a request</label>
+    <p class="hint">Type a name or reference number, or click here and scan a resident’s QR stub.</p>
+    <div class="searchbar">
+      <input type="search" id="q" name="q" value="{{ q }}" placeholder="BRGY-2026-0841 or Juan Dela Cruz" autofocus>
+      {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+      <button class="btn btn-primary" type="submit">{% include "partials/icon.html" with name="search" %} Search</button>
+    </div>
+  </form>
+
+  <nav class="chips" style="margin:1.2rem 0" aria-label="Filter by status">
+    {% for t in tabs %}
+      <a class="chip" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}status={{ t.value }}" {% if t.value == status %}aria-current="true"{% endif %}>{{ t.label }} <span class="count">{{ t.count }}</span></a>
+    {% endfor %}
+  </nav>
+
+  {% if page.object_list %}
+    <div class="stack">
+      {% for r in page.object_list %}
+        <article class="card req-card">
+          <div class="req-top">
+            <div><span class="ref">{{ r.reference }}</span> <span class="muted">{{ r.created_at|date:"M j, Y" }}</span>
+              <h3 style="margin:.5rem 0 0">{{ r.document_type.name }} — {{ r.full_name }}</h3></div>
+            {% include "partials/status_badge.html" %}
+          </div>
+          <div class="facts">
+            <span>{% include "partials/icon.html" with name="pin" %} {{ r.address }}</span>
+            <span>{% include "partials/icon.html" with name="file" %} {{ r.purpose }}</span>
+            <span>{% include "partials/icon.html" with name="calendar" %} Pickup {{ r.pickup_date|date:"M j" }} · {{ r.pickup_slot|title }}</span>
+          </div>
+          <div class="row"><a class="btn btn-primary btn-sm" href="{% url 'documents:staff_detail' r.reference %}">{% include "partials/icon.html" with name="eye" %} Open &amp; update</a></div>
+        </article>
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pages">
+        {% if page.has_previous %}<a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">{% include "partials/icon.html" with name="arrow-left" %} Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">Next {% include "partials/icon.html" with name="arrow-right" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="card empty">{% include "partials/icon.html" with name="search" %}<h3>No requests found</h3><p class="muted">Try a different name, number or status.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

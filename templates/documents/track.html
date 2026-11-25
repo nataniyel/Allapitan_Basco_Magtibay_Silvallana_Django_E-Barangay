@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Track a Request{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head">
+    <h1>Track your request</h1>
+    <p>Type the reference number from your QR stub or confirmation email. You do not need to sign in.</p>
+  </div>
+  <form method="get" class="card" role="search">
+    <div class="field">
+      <label for="ref">Reference number</label>
+      <p class="hint">Example: BRGY-2026-0841</p>
+      <input type="search" id="ref" name="ref" value="{{ ref }}" placeholder="BRGY-2026-0841" autocomplete="off" autocapitalize="characters" required>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" type="submit">{% include "partials/icon.html" with name="search" %} Check status</button>
+  </form>
+
+  {% if searched %}
+    <section class="card" style="margin-top:1.2rem" aria-live="polite">
+      {% if result %}
+        {% with r=result %}
+          <div class="req-top"><span class="ref">{{ r.reference }}</span>{% include "partials/status_badge.html" %}</div>
+          <h2 style="margin-top:.8rem">{{ r.document_type.name }}</h2>
+          {% include "partials/progress.html" %}
+          <div class="helpline">{% include "partials/icon.html" with name="info" %}<span>{{ r.status_help }}</span></div>
+          <p class="muted" style="margin:1rem 0 0">{% include "partials/icon.html" with name="calendar" %} Pickup day: <strong>{{ r.pickup_date|date:"l, F j, Y" }}</strong> ({{ r.get_pickup_slot_display }})</p>
+        {% endwith %}
+      {% else %}
+        <div class="alert alert-warning" style="margin:0">{% include "partials/icon.html" with name="alert" %}<span>We could not find a request with that number. Please check each letter and number, or call {{ BARANGAY.PHONE }}.</span></div>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

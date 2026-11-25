@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+<div class="container">
+  <section class="card" style="display:flex;gap:1.2rem;justify-content:space-between;align-items:center;flex-wrap:wrap">
+    <div>
+      <span class="pill pill-free">{% include "partials/icon.html" with name="check-circle" %} Verified resident</span>
+      <h1 style="margin-top:.6rem">Hello, {{ user.first_name }}!</h1>
+      <p class="muted" style="margin:0">{% if user.address %}{% include "partials/icon.html" with name="pin" %} {{ user.address }} · {% endif %}Here you can follow your requests or ask for a new document.</p>
+    </div>
+    <a class="btn btn-primary btn-lg" href="{% url 'documents:request_new' %}">{% include "partials/icon.html" with name="plus" %} Request a new document</a>
+  </section>
+
+  <section class="section" aria-labelledby="mine">
+    <div class="section-title"><h2 id="mine">My requests ({{ requests|length }})</h2></div>
+    {% if requests %}
+      <div class="stack">
+        {% for r in requests %}
+          <article class="card req-card">
+            <div class="req-top">
+              <div><span class="ref">{{ r.reference }}</span><h3 style="margin:.5rem 0 0">{{ r.document_type.name }}</h3></div>
+              {% include "partials/status_badge.html" %}
+            </div>
+            <div class="facts">
+              <span>{% include "partials/icon.html" with name="file" %} {{ r.purpose }}</span>
+              <span>{% include "partials/icon.html" with name="calendar" %} {{ r.pickup_date|date:"D, M j, Y" }} · {{ r.get_pickup_slot_display }}</span>
+              <span>Fee: <strong>{% if r.fee %}₱{{ r.fee|floatformat:2 }}{% else %}Free{% endif %}</strong></span>
+            </div>
+            <div class="helpline">{% include "partials/icon.html" with name="info" %}<span>{{ r.status_help }}</span></div>
+            <div class="row">
+              <a class="btn btn-primary btn-sm" href="{{ r.get_absolute_url }}">{% include "partials/icon.html" with name="qr" %} Open QR stub &amp; details</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card empty">
+        {% include "partials/icon.html" with name="file" %}
+        <h3>You have no requests yet</h3>
+        <p class="muted">When you ask for a document, it will show up here.</p>
+        <a class="btn btn-primary" href="{% url 'documents:request_new' %}">Request your first document</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="section" aria-labelledby="avail">
+    <div class="section-title"><h2 id="avail">Need another document?</h2></div>
+    <div class="grid grid-3">
+      {% for d in documents %}{% include "documents/_doc_card.html" with show_reqs=True %}{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

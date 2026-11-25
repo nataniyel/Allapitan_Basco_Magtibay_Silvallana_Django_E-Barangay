@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}How It Works{% endblock %}
+{% block content %}
+<div class="mid">
+  <div class="page-head">
+    <h1>How to request a document online</h1>
+    <p>Follow these three steps. You can stop and come back at any time.</p>
+  </div>
+
+  <div class="stack how">
+    <div class="card how-step"><span class="how-num" aria-hidden="true">1</span><div>
+      <h2>Sign in with a code sent to your email</h2>
+      <p>Type your email address. We send a 6-digit code. Type that code on the website. You never need to create or remember a password.</p>
+    </div></div>
+    <div class="card how-step"><span class="how-num" aria-hidden="true">2</span><div>
+      <h2>Fill in the request form</h2>
+      <p>The form has 3 short parts: choose your document and reason; check your details and attach a photo of your valid ID; then choose your pickup day and time.</p>
+    </div></div>
+    <div class="card how-step"><span class="how-num" aria-hidden="true">3</span><div>
+      <h2>Show your QR stub at the Barangay Hall</h2>
+      <p>When you finish, you get a QR stub. Save it on your phone or print it. On your pickup day, show it at the Priority Window, pay the fee if there is one, and receive your document.</p>
+    </div></div>
+  </div>
+
+  <section class="section">
+    <h2>Before you start, please have ready</h2>
+    <div class="card">
+      <ul class="reqs" style="color:inherit">
+        <li>An <strong>email address</strong> you can open right now (a family member's email is fine if you do not have one, as long as they can read the code to you).</li>
+        <li>Your <strong>mobile number</strong>.</li>
+        <li>A <strong>clear photo or scan of a valid ID</strong>. Place it flat in good light so all four corners and the words can be read.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Common questions</h2>
+    <details class="faq"><summary>I do not have an email address.</summary><p>Ask a family member to help, or visit the Barangay Hall. Staff can help you make a request in person.</p></details>
+    <details class="faq"><summary>Do I pay online?</summary><p>No. Pay at the Barangay Hall window when you claim your document. Some documents, like the Certificate of Indigency, are free.</p></details>
+    <details class="faq"><summary>What if I lose my QR stub?</summary><p>Sign in and open your request. Your QR stub is always saved there. You can also give your reference number (it looks like BRGY-2026-0841) at the window.</p></details>
+    <details class="faq"><summary>I did not get my code.</summary><p>Wait a minute, then check your spam or junk folder. You can ask for a new code on the code page. Make sure the email address was typed correctly.</p></details>
+    <details class="faq"><summary>Can someone else claim the document for me?</summary><p>Please ask the Barangay Hall about their rules for authorized representatives before sending someone.</p></details>
+  </section>
+
+  <div class="row" style="margin-top:2rem">
+    <a class="btn btn-primary btn-lg" href="{% url 'documents:request_new' %}">Start my request {% include "partials/icon.html" with name="arrow-right" %}</a>
+    <a class="btn btn-secondary btn-lg" href="{% url 'documents:services' %}">See fees</a>
+  </div>
+</div>
+{% endblock %}
