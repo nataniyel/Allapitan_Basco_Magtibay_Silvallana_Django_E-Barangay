@@ -8,7 +8,7 @@ Hall using a QR stub. Barangay staff review requests in a simple queue.
 
 ```bash
 python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
+source .venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
 python manage.py makemigrations accounts documents
