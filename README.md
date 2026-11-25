@@ -48,13 +48,3 @@ Public: Home, Services & Fees, How It Works, Track a Request, Data Privacy Notic
 Auth: Sign In (resident / staff), Sign Up, Verify code  
 Resident: My Requests, New Request (3 steps), Request detail with QR stub (printable)  
 Staff: Request Queue (search, scan QR, filter), Review & update status
-
-## Going live checklist
-
-1. Set environment variables (see `.env.example`): secret key, `DJANGO_DEBUG=False`,
-   allowed hosts, real SMTP email settings, barangay name/address/phone.
-2. Use PostgreSQL or keep SQLite for a small barangay; back up `db.sqlite3` and `private_media/`.
-3. `python manage.py collectstatic` and serve static files (WhiteNoise or your web server).
-4. Serve over HTTPS. Run with gunicorn/uwsgi behind nginx.
-5. Have your Data Protection Officer review `templates/documents/privacy.html`.
-6. Consider adding rate limiting (e.g. django-ratelimit) on sign-in and the track page.
