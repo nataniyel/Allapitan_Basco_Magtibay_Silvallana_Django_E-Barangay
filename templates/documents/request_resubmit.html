@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Update Request {{ r.reference }}{% endblock %}
+{% block content %}
+<div class="mid">
+  <a class="back-link" href="{{ r.get_absolute_url }}">{% include "partials/icon.html" with name="arrow-left" %} Back to my request</a>
+  <div class="page-head">
+    <div class="row"><span class="ref">{{ r.reference }}</span>{% include "partials/status_badge.html" %}</div>
+    <h1 style="margin-top:.6rem">Fix and send again</h1>
+    <p>{{ r.document_type.name }}. Please update what the barangay asked for, then send it back for another check.</p>
+  </div>
+
+  {% if r.staff_remarks %}
+    <div class="alert alert-error" role="note">{% include "partials/icon.html" with name="mail" %}<span><strong>What the barangay staff wrote:</strong> {{ r.staff_remarks }}</span></div>
+  {% endif %}
+  {% if form.errors %}
+    <div class="alert alert-error" role="alert">{% include "partials/icon.html" with name="alert" %}<span>Please check the answers marked in red.</span></div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="card" novalidate>
+    {% csrf_token %}
+    {% include "partials/field.html" with field=form.full_name %}
+    {% include "partials/field.html" with field=form.mobile %}
+    {% include "partials/field.html" with field=form.address %}
+    <div class="field{% if form.birth_date.errors %} has-error{% endif %}">
+      <span class="label" id="dob-label">{{ form.birth_date.label }} <span class="req" aria-hidden="true">*</span></span>
+      <div class="field-inline" role="group" aria-labelledby="dob-label">{{ form.birth_date }}</div>
+      {% for e in form.birth_date.errors %}<p class="error-text" role="alert">{% include "partials/icon.html" with name="alert" %}<span>{{ e }}</span></p>{% endfor %}
+    </div>
+    {% include "partials/field.html" with field=form.id_file %}
+    {% include "partials/field.html" with field=form.message %}
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ r.get_absolute_url }}">Cancel</a>
+      <button type="submit" class="btn btn-ok btn-lg">{% include "partials/icon.html" with name="check-circle" %} Send updated details</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

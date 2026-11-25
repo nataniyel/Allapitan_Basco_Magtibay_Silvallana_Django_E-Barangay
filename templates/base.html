@@ -25,6 +25,7 @@
     <nav class="nav" id="site-nav" aria-label="Main">
       {% if user.is_authenticated and user.is_staff %}
         <a href="{% url 'documents:staff_queue' %}" {% if request.resolver_match.url_name == 'staff_queue' or request.resolver_match.url_name == 'staff_detail' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="list" %} Request Queue</a>
+        <a href="{% url 'documents:staff_records' %}" {% if request.resolver_match.url_name == 'staff_records' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="check-circle" %} Completed Records</a>
         <span class="user-chip">{% include "partials/icon.html" with name="shield" %} Staff · {{ user.email }}</span>
       {% elif user.is_authenticated %}
         <a href="{% url 'documents:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="home" %} My Requests</a>

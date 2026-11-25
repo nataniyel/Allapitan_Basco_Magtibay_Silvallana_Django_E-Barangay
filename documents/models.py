@@ -105,6 +105,10 @@ class DocumentRequest(models.Model):
         return self.status in (self.Status.REJECTED, self.Status.CANCELLED)
 
     @property
+    def can_resubmit(self):
+        return self.status == self.Status.REJECTED
+
+    @property
     def is_cancellable(self):
         return self.status == self.Status.PENDING
 
@@ -126,7 +130,7 @@ class DocumentRequest(models.Model):
             "for_payment": f"Your request is approved. Bring your QR stub on your pickup day. {pay}",
             "ready": f"Your document is ready! Show your QR stub at the Priority Window. {pay}",
             "completed": "This document has been claimed. Thank you!",
-            "rejected": "Staff left a note below. You can also visit the Barangay Hall for help.",
+            "rejected": "Staff need something more from you. Please read their note, fix your details or ID, then send them again.",
             "cancelled": "You cancelled this request.",
         }[self.status]
 

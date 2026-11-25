@@ -26,9 +26,18 @@
               <span>{% include "partials/icon.html" with name="calendar" %} {{ r.pickup_date|date:"D, M j, Y" }} · {{ r.get_pickup_slot_display }}</span>
               <span>Fee: <strong>{% if r.fee %}₱{{ r.fee|floatformat:2 }}{% else %}Free{% endif %}</strong></span>
             </div>
-            <div class="helpline">{% include "partials/icon.html" with name="info" %}<span>{{ r.status_help }}</span></div>
+            {% if r.can_resubmit %}
+              <div class="alert alert-error" style="margin:0">{% include "partials/icon.html" with name="alert" %}<span>{% if r.staff_remarks %}<strong>Note from the barangay:</strong> {{ r.staff_remarks }}{% else %}{{ r.status_help }}{% endif %}</span></div>
+            {% else %}
+              <div class="helpline">{% include "partials/icon.html" with name="info" %}<span>{{ r.status_help }}</span></div>
+            {% endif %}
             <div class="row">
-              <a class="btn btn-primary btn-sm" href="{{ r.get_absolute_url }}">{% include "partials/icon.html" with name="qr" %} Open QR stub &amp; details</a>
+              {% if r.can_resubmit %}
+                <a class="btn btn-ok btn-sm" href="{% url 'documents:request_resubmit' r.reference %}">{% include "partials/icon.html" with name="upload" %} Fix and send again</a>
+                <a class="btn btn-secondary btn-sm" href="{{ r.get_absolute_url }}">View details</a>
+              {% else %}
+                <a class="btn btn-primary btn-sm" href="{{ r.get_absolute_url }}">{% include "partials/icon.html" with name="qr" %} Open QR stub &amp; details</a>
+              {% endif %}
             </div>
           </article>
         {% endfor %}

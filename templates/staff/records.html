@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Completed Records{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <span class="eyebrow">Barangay Secretariat</span>
+    <h1>Completed documents</h1>
+    <p>A record of every document that has been claimed. Use the filters to find a record, or download the list for your files.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong>{{ stats.total }}</strong><span>Documents completed (all time)</span></div>
+    <div class="stat"><strong>{{ stats.this_month }}</strong><span>Completed this month</span></div>
+    <div class="stat"><strong>{{ stats.shown }}</strong><span>Shown with current filters</span></div>
+    <div class="stat"><strong>₱{{ stats.fees|floatformat:2 }}</strong><span>Fees in the shown records</span></div>
+  </div>
+
+  {% if by_type %}
+    <div class="chips" style="margin-bottom:1.2rem" aria-label="Completed per document type">
+      {% for row in by_type %}<span class="chip">{{ row.document_type__name }} <span class="count">{{ row.n }}</span></span>{% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="get" class="card card-tight" role="search">
+    <div class="filters">
+      <div class="field"><label for="q">Search</label>
+        <input type="search" id="q" name="q" value="{{ q }}" placeholder="Name, reference or address"></div>
+      <div class="field"><label for="doc">Document</label>
+        <select id="doc" name="doc"><option value="">All documents</option>
+          {% for d in documents %}<option value="{{ d.slug }}" {% if d.slug == doc_slug %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="month">Month completed</label>
+        <select id="month" name="month"><option value="">Any month</option>
+          {% for m in months %}<option value="{{ m.value }}" {% if m.value == month %}selected{% endif %}>{{ m.label }}</option>{% endfor %}
+        </select></div>
+      <div class="row">
+        <button class="btn btn-primary" type="submit">{% include "partials/icon.html" with name="search" %} Filter</button>
+        <a class="btn btn-ghost" href="{% url 'documents:staff_records' %}">Clear</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="row between" style="margin:1.2rem 0">
+    <a class="btn btn-secondary btn-sm" href="{% url 'documents:staff_queue' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to active requests</a>
+    <a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}export=csv">{% include "partials/icon.html" with name="upload" %} Download as spreadsheet (CSV)</a>
+  </div>
+
+  {% if page.object_list %}
+    <div class="stack">
+      {% for r in page.object_list %}
+        <article class="card req-card">
+          <div class="req-top">
+            <div><span class="ref">{{ r.reference }}</span>
+              <h3 style="margin:.5rem 0 0">{{ r.document_type.name }} — {{ r.full_name }}</h3></div>
+            {% include "partials/status_badge.html" %}
+          </div>
+          <div class="facts">
+            <span>{% include "partials/icon.html" with name="pin" %} {{ r.address }}</span>
+            <span>{% include "partials/icon.html" with name="file" %} {{ r.purpose }}</span>
+            <span>{% include "partials/icon.html" with name="check-circle" %} Completed {{ r.completed_on|default:r.updated_at|date:"M j, Y" }}</span>
+            <span>Fee: <strong>{% if r.fee %}₱{{ r.fee|floatformat:2 }}{% else %}Free{% endif %}</strong></span>
+          </div>
+          <div class="row"><a class="btn btn-secondary btn-sm" href="{% url 'documents:staff_detail' r.reference %}">{% include "partials/icon.html" with name="eye" %} View record</a></div>
+        </article>
+      {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pages">
+        {% if page.has_previous %}<a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}">{% include "partials/icon.html" with name="arrow-left" %} Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}">Next {% include "partials/icon.html" with name="arrow-right" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="card empty">{% include "partials/icon.html" with name="file" %}<h3>No completed records found</h3><p class="muted">Records appear here after you mark a request as Completed.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

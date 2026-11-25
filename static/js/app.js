@@ -1,34 +1,6 @@
 /* Barangay e-Services - small, dependency-free helpers */
 (function () {
   "use strict";
-  var root = document.documentElement;
-
-  /* ---------- text size + high contrast (remembered on this device) ---------- */
-  function store(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
-  function applyTextSize(level) {
-    root.classList.remove("ts-1", "ts-2");
-    if (level > 0) root.classList.add("ts-" + level);
-    store("ts", String(level));
-  }
-  function currentLevel() {
-    return root.classList.contains("ts-2") ? 2 : root.classList.contains("ts-1") ? 1 : 0;
-  }
-  document.querySelectorAll("[data-textsize]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var step = parseInt(btn.getAttribute("data-textsize"), 10);
-      applyTextSize(step === 0 ? 0 : Math.max(0, Math.min(2, currentLevel() + step)));
-    });
-  });
-  var hcBtn = document.querySelector("[data-contrast]");
-  if (hcBtn) {
-    hcBtn.setAttribute("aria-pressed", root.classList.contains("hc") ? "true" : "false");
-    hcBtn.addEventListener("click", function () {
-      var on = root.classList.toggle("hc");
-      hcBtn.setAttribute("aria-pressed", on ? "true" : "false");
-      store("hc", on ? "1" : "0");
-    });
-  }
-
   /* ---------- mobile menu ---------- */
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");

@@ -21,6 +21,7 @@
     {% for t in tabs %}
       <a class="chip" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}status={{ t.value }}" {% if t.value == status %}aria-current="true"{% endif %}>{{ t.label }} <span class="count">{{ t.count }}</span></a>
     {% endfor %}
+    <a class="chip" href="{% url 'documents:staff_records' %}">{% include "partials/icon.html" with name="check-circle" %} Completed records <span class="count">{{ completed_total }}</span></a>
   </nav>
 
   {% if page.object_list %}

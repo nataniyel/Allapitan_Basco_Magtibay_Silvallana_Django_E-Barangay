@@ -21,6 +21,14 @@
     {% endif %}
   </div>
 
+  {% if r.can_resubmit %}
+    <div class="card attention no-print" style="margin-top:1rem">
+      <h2>What you need to do</h2>
+      <p>Please update your details or upload a clearer ID, then send them again. The barangay will check your request once more.</p>
+      <a class="btn btn-ok btn-lg" href="{% url 'documents:request_resubmit' r.reference %}">{% include "partials/icon.html" with name="upload" %} Fix and send again</a>
+    </div>
+  {% endif %}
+
   {% if not r.is_closed_early %}
   <section class="section" aria-labelledby="stub-title">
     <h2 id="stub-title" class="no-print">Your QR claim stub</h2>

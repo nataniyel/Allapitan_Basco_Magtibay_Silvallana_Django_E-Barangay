@@ -43,7 +43,7 @@ class RequestForm(forms.Form):
         widget=forms.TextInput(attrs={"autocomplete": "name"}),
     )
     mobile = forms.CharField(
-        label="Mobile number", max_length=11,
+        label="Mobile number", max_length=20,
         help_text="Example: 0917 555 0192",
         widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel", "placeholder": "09XX XXX XXXX"}),
     )
@@ -140,3 +140,27 @@ class StaffUpdateForm(forms.Form):
         help_text="The resident can read this note. For a rejected request, please explain what is needed.",
         widget=forms.Textarea(attrs={"rows": 3}),
     )
+
+
+class ResubmitForm(forms.Form):
+    """Lets a resident fix details / re-upload an ID after staff asked for changes."""
+
+    full_name = RequestForm.base_fields["full_name"]
+    mobile = RequestForm.base_fields["mobile"]
+    address = RequestForm.base_fields["address"]
+    birth_date = RequestForm.base_fields["birth_date"]
+    id_file = forms.FileField(
+        label="New photo or scan of your valid ID",
+        help_text="JPG, PNG or PDF, up to %d MB." % settings.MAX_ID_UPLOAD_MB,
+        widget=forms.ClearableFileInput(attrs={"accept": ".jpg,.jpeg,.png,.pdf,image/*"}),
+        error_messages={"required": "Please attach a new photo or scan of your ID."},
+    )
+    message = forms.CharField(
+        required=False, max_length=200, label="Message to the barangay staff (optional)",
+        help_text="For example: “I attached a clearer photo of my ID.”",
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+    clean_full_name = RequestForm.clean_full_name
+    clean_mobile = RequestForm.clean_mobile
+    clean_id_file = RequestForm.clean_id_file

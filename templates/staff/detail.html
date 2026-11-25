@@ -2,7 +2,7 @@
 {% block title %}Review {{ r.reference }}{% endblock %}
 {% block content %}
 <div class="container">
-  <a class="back-link" href="{% url 'documents:staff_queue' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to the queue</a>
+  {% if r.status == 'completed' %}<a class="back-link" href="{% url 'documents:staff_records' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to completed records</a>{% else %}<a class="back-link" href="{% url 'documents:staff_queue' %}">{% include "partials/icon.html" with name="arrow-left" %} Back to the queue</a>{% endif %}
   <div class="page-head">
     <div class="row"><span class="ref">{{ r.reference }}</span>{% include "partials/status_badge.html" %}</div>
     <h1 style="margin-top:.6rem">{{ r.document_type.name }}</h1>

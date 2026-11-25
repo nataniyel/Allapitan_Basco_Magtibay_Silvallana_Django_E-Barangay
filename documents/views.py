@@ -1,5 +1,7 @@
+import csv
 import logging
 import mimetypes
+from datetime import datetime
 from functools import wraps
 
 from django.conf import settings
@@ -7,15 +9,16 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
-from django.http import FileResponse, Http404
+from django.db.models import Count, Max, Q, Sum
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import RequestForm, StaffUpdateForm
+from .forms import RequestForm, ResubmitForm, StaffUpdateForm
 from .models import DocumentRequest, DocumentType, StatusLog
-from .utils import REFERENCE_RE, qr_svg
+from .utils import REFERENCE_RE, available_pickup_dates, qr_svg
 
 logger = logging.getLogger(__name__)
 Status = DocumentRequest.Status
@@ -189,6 +192,47 @@ def request_cancel(request, reference):
     return redirect(obj.get_absolute_url())
 
 
+@resident_required
+def request_resubmit(request, reference):
+    obj = get_object_or_404(
+        DocumentRequest.objects.select_related("document_type"),
+        reference=reference, resident=request.user,
+    )
+    if not obj.can_resubmit:
+        messages.info(request, "This request does not need any changes right now.")
+        return redirect(obj.get_absolute_url())
+
+    if request.method == "POST":
+        form = ResubmitForm(request.POST, request.FILES)
+        if form.is_valid():
+            data = form.cleaned_data
+            obj.full_name, obj.mobile = data["full_name"], data["mobile"]
+            obj.address, obj.birth_date = data["address"], data["birth_date"]
+            obj.id_file = data["id_file"]
+            obj.status = Status.PENDING
+            obj.staff_remarks = ""  # the old note stays in the history below
+            moved = False
+            if obj.pickup_date <= timezone.localdate():  # the old pickup day has passed
+                options = [o for o in available_pickup_dates()
+                           if o["n"] >= obj.document_type.processing_days]
+                if options:
+                    obj.pickup_date, moved = options[0]["date"], True
+            obj.save()
+            note = "Resident sent updated details and ID."
+            if data["message"].strip():
+                note += " " + data["message"].strip()
+            StatusLog.objects.create(request=obj, status=obj.status, note=note[:255], changed_by=request.user)
+            extra = f" Your pickup day was moved to {obj.pickup_date:%A, %B %d}." if moved else ""
+            messages.success(request, "Thank you! Your updated details were sent to the barangay for review." + extra)
+            return redirect(obj.get_absolute_url())
+    else:
+        form = ResubmitForm(initial={
+            "full_name": obj.full_name, "mobile": obj.mobile,
+            "address": obj.address, "birth_date": obj.birth_date,
+        })
+    return render(request, "documents/request_resubmit.html", {"form": form, "r": obj})
+
+
 # ------------------------------------------------------------------------ staff
 @staff_required
 def staff_queue(request):
@@ -205,20 +249,27 @@ def staff_queue(request):
                 Q(reference__icontains=query) | Q(full_name__icontains=query)
                 | Q(resident__email__icontains=query) | Q(document_type__name__icontains=query)
             )
+    if status == Status.COMPLETED:
+        return redirect("documents:staff_records")
+    if not query:
+        qs = qs.exclude(status=Status.COMPLETED)  # finished work lives in "Completed records"
     if status in Status.values:
         qs = qs.filter(status=status)
 
     counts = {row["status"]: row["n"] for row in
               DocumentRequest.objects.values("status").annotate(n=Count("id"))}
-    tabs = [{"value": "", "label": "All", "count": sum(counts.values())}]
+    active_total = sum(n for key, n in counts.items() if key != Status.COMPLETED)
+    tabs = [{"value": "", "label": "All active", "count": active_total}]
     for value, label in Status.choices:
-        tabs.append({"value": value, "label": label, "count": counts.get(value, 0)})
+        if value != Status.COMPLETED:
+            tabs.append({"value": value, "label": label, "count": counts.get(value, 0)})
 
     page = Paginator(qs, 15).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
     return render(request, "staff/queue.html", {
         "page": page, "q": query, "status": status, "tabs": tabs, "querystring": params.urlencode(),
+        "completed_total": counts.get(Status.COMPLETED, 0),
     })
 
 
@@ -266,3 +317,83 @@ def staff_id_file(request, reference):
     response["X-Content-Type-Options"] = "nosniff"
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+def _csv_safe(value):
+    """Stop spreadsheet programs from running a cell that starts like a formula."""
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
+@staff_required
+def staff_records(request):
+    """Archive of completed documents, with filters and a CSV download."""
+    query = request.GET.get("q", "").strip()
+    doc_slug = request.GET.get("doc", "")
+    month = request.GET.get("month", "")
+
+    done = (DocumentRequest.objects.filter(status=Status.COMPLETED)
+            .select_related("document_type")
+            .annotate(completed_on=Max("logs__created_at", filter=Q(logs__status=Status.COMPLETED))))
+    qs = done
+    if query:
+        match = REFERENCE_RE.search(query.upper())
+        if match:
+            qs = qs.filter(reference=match.group(0))
+        else:
+            qs = qs.filter(Q(reference__icontains=query) | Q(full_name__icontains=query)
+                           | Q(address__icontains=query) | Q(purpose__icontains=query))
+    if doc_slug:
+        qs = qs.filter(document_type__slug=doc_slug)
+    if month:
+        try:
+            start = timezone.make_aware(datetime.strptime(month, "%Y-%m"))
+            end = timezone.make_aware(datetime(start.year + (start.month == 12), start.month % 12 + 1, 1))
+            qs = qs.filter(completed_on__gte=start, completed_on__lt=end)
+        except ValueError:
+            month = ""
+    qs = qs.order_by("-completed_on", "-id")
+
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = (
+            f'attachment; filename="completed-records-{timezone.localdate():%Y-%m-%d}.csv"')
+        response.write("\ufeff")  # lets Excel read the file correctly
+        writer = csv.writer(response)
+        writer.writerow(["Reference", "Document", "Name", "Address", "Purpose",
+                         "Fee (PHP)", "Pickup date", "Completed on"])
+        for r in qs:
+            writer.writerow([_csv_safe(v) for v in (
+                r.reference, r.document_type.name, r.full_name, r.address, r.purpose, r.fee,
+                r.pickup_date.isoformat(),
+                timezone.localtime(r.completed_on).strftime("%Y-%m-%d %H:%M") if r.completed_on else "",
+            )])
+        return response
+
+    today = timezone.localdate()
+    month_start = timezone.make_aware(datetime(today.year, today.month, 1))
+    stats = {
+        "total": done.count(),
+        "this_month": done.filter(completed_on__gte=month_start).count(),
+        "shown": qs.count(),
+        "fees": qs.aggregate(total=Sum("fee"))["total"] or 0,
+    }
+    by_type = (DocumentRequest.objects.filter(status=Status.COMPLETED)
+               .values("document_type__name").annotate(n=Count("id")).order_by("-n"))
+
+    months, year, mon = [], today.year, today.month
+    for _ in range(12):
+        months.append({"value": f"{year}-{mon:02d}", "label": datetime(year, mon, 1).strftime("%B %Y")})
+        mon -= 1
+        if mon == 0:
+            year, mon = year - 1, 12
+
+    page = Paginator(qs, 20).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+    params.pop("export", None)
+    return render(request, "staff/records.html", {
+        "page": page, "q": query, "doc_slug": doc_slug, "month": month, "months": months,
+        "documents": DocumentType.objects.all(), "stats": stats, "by_type": by_type,
+        "querystring": params.urlencode(),
+    })
