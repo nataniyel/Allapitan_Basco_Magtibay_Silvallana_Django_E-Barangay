@@ -38,7 +38,15 @@
             <span>{% include "partials/icon.html" with name="file" %} {{ r.purpose }}</span>
             <span>{% include "partials/icon.html" with name="calendar" %} Pickup {{ r.pickup_date|date:"M j" }} · {{ r.pickup_slot|title }}</span>
           </div>
-          <div class="row"><a class="btn btn-primary btn-sm" href="{% url 'documents:staff_detail' r.reference %}">{% include "partials/icon.html" with name="eye" %} Open &amp; update</a></div>
+          <div class="row">
+            <a class="btn btn-primary btn-sm" href="{% url 'documents:staff_detail' r.reference %}">{% include "partials/icon.html" with name="eye" %} Open &amp; update</a>
+            {% if r.status == 'cancelled' %}
+              <form method="post" action="{% url 'documents:staff_remove' r.reference %}" data-confirm="Remove request {{ r.reference }} for good? This also deletes the uploaded ID and cannot be undone.">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">{% include "partials/icon.html" with name="x" %} Remove (cancelled)</button>
+              </form>
+            {% endif %}
+          </div>
         </article>
       {% endfor %}
     </div>

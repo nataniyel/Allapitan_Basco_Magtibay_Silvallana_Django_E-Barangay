@@ -21,4 +21,5 @@ urlpatterns = [
     path("staff/records/", views.staff_records, name="staff_records"),
     path("staff/<str:reference>/", views.staff_detail, name="staff_detail"),
     path("staff/<str:reference>/id/", views.staff_id_file, name="staff_id"),
+    path("staff/<str:reference>/remove/", views.staff_remove, name="staff_remove"),
 ]

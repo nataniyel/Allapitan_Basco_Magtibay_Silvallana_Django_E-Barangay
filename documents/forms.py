@@ -43,7 +43,7 @@ class RequestForm(forms.Form):
         widget=forms.TextInput(attrs={"autocomplete": "name"}),
     )
     mobile = forms.CharField(
-        label="Mobile number", max_length=11,
+        label="Mobile number", max_length=20,
         help_text="Example: 0917 555 0192",
         widget=forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel", "placeholder": "09XX XXX XXXX"}),
     )

@@ -34,6 +34,16 @@
     </div>
 
     <div class="stack">
+      {% if r.status == 'cancelled' %}
+        <section class="card attention">
+          <h2>The resident cancelled this request</h2>
+          <p>You can remove it from the system. This deletes the request, its history and the uploaded ID for good.</p>
+          <form method="post" action="{% url 'documents:staff_remove' r.reference %}" data-confirm="Remove request {{ r.reference }} for good? This also deletes the uploaded ID and cannot be undone.">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-lg">{% include "partials/icon.html" with name="x" %} Remove this request</button>
+          </form>
+        </section>
+      {% endif %}
       <form method="post" class="card" novalidate>
         {% csrf_token %}
         <h2>Update status</h2>

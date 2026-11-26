@@ -307,6 +307,22 @@ def staff_detail(request, reference):
 
 
 @staff_required
+@require_POST
+def staff_remove(request, reference):
+    """Permanently remove a request that the resident cancelled."""
+    obj = get_object_or_404(DocumentRequest, reference=reference)
+    if obj.status != Status.CANCELLED:
+        messages.error(request, "Only cancelled requests can be removed.")
+        return redirect("documents:staff_detail", reference=obj.reference)
+    ref = obj.reference
+    if obj.id_file:
+        obj.id_file.delete(save=False)  # also delete the uploaded ID from storage
+    obj.delete()
+    messages.success(request, f"Request {ref} was removed.")
+    return redirect("documents:staff_queue")
+
+
+@staff_required
 def staff_id_file(request, reference):
     obj = get_object_or_404(DocumentRequest, reference=reference)
     if not obj.id_file:

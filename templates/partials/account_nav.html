@@ -1,0 +1,11 @@
+{% if user.is_authenticated %}
+  <div class="account-chip">
+    <span class="who"><small>{% if user.is_staff %}Barangay staff{% else %}Resident{% endif %}</small><strong title="{{ user.email }}">{{ user.first_name }}</strong></span>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+      <button type="submit" class="signout">{% include "partials/icon.html" with name="logout" %} Sign Out</button>
+    </form>
+  </div>
+{% else %}
+  <a class="btn btn-secondary btn-sm" href="{% url 'accounts:login' %}">Sign In</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Sign Up</a>
+{% endif %}

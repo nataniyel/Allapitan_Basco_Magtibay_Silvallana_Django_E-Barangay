@@ -80,7 +80,8 @@ class DocumentRequest(models.Model):
     def _next_reference(cls):
         year = timezone.localdate().year
         prefix = f"BRGY-{year}-"
-        number = cls.objects.filter(reference__startswith=prefix).count() + 1
+        used = cls.objects.filter(reference__startswith=prefix).values_list("reference", flat=True)
+        number = max((int(ref.rsplit("-", 1)[1]) for ref in used), default=0) + 1
         while cls.objects.filter(reference=f"{prefix}{number:04d}").exists():
             number += 1
         return f"{prefix}{number:04d}"
@@ -131,7 +132,7 @@ class DocumentRequest(models.Model):
             "ready": f"Your document is ready! Show your QR stub at the Priority Window. {pay}",
             "completed": "This document has been claimed. Thank you!",
             "rejected": "Staff need something more from you. Please read their note, fix your details or ID, then send them again.",
-            "cancelled": "You cancelled this request.",
+            "cancelled": "You cancelled this request. Barangay staff may remove it from the list.",
         }[self.status]
 
     @property

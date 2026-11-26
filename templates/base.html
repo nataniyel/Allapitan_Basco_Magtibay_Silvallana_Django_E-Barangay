@@ -14,40 +14,38 @@
 <a class="skip-link" href="#main">Skip to main content</a>
 
 <header class="site-header no-print">
-  <div class="container header-inner">
-    <a class="brand" href="{% url 'documents:home' %}">
-      <span class="seal" aria-hidden="true">SEAL</span>
-      <span class="brand-text"><strong>{{ BARANGAY.NAME }}</strong><span>e-Services · Document Requests</span></span>
-    </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      {% include "partials/icon.html" with name="menu" %} Menu
-    </button>
-    <nav class="nav" id="site-nav" aria-label="Main">
-      {% if user.is_authenticated and user.is_staff %}
-        <a href="{% url 'documents:staff_queue' %}" {% if request.resolver_match.url_name == 'staff_queue' or request.resolver_match.url_name == 'staff_detail' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="list" %} Request Queue</a>
-        <a href="{% url 'documents:staff_records' %}" {% if request.resolver_match.url_name == 'staff_records' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="check-circle" %} Completed Records</a>
-        <span class="user-chip">{% include "partials/icon.html" with name="shield" %} Staff · {{ user.email }}</span>
-      {% elif user.is_authenticated %}
-        <a href="{% url 'documents:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="home" %} My Requests</a>
-        <a href="{% url 'documents:request_new' %}" {% if request.resolver_match.url_name == 'request_new' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="plus" %} New Request</a>
-        <a href="{% url 'documents:track' %}" {% if request.resolver_match.url_name == 'track' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="search" %} Track</a>
-        <span class="user-chip">{% include "partials/icon.html" with name="user" %} {{ user.first_name }}</span>
-      {% else %}
-        <a href="{% url 'documents:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
-        <a href="{% url 'documents:services' %}" {% if request.resolver_match.url_name == 'services' %}aria-current="page"{% endif %}>Services &amp; Fees</a>
-        <a href="{% url 'documents:how_it_works' %}" {% if request.resolver_match.url_name == 'how_it_works' %}aria-current="page"{% endif %}>How It Works</a>
-        <a href="{% url 'documents:track' %}" {% if request.resolver_match.url_name == 'track' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="search" %} Track a Request</a>
-      {% endif %}
-      {% if user.is_authenticated %}
-        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
-          <button type="submit" class="linklike">{% include "partials/icon.html" with name="logout" %} Sign Out</button>
-        </form>
-      {% else %}
-        <a class="btn btn-secondary btn-sm" href="{% url 'accounts:login' %}">Sign In</a>
-        <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Sign Up</a>
-      {% endif %}
-    </nav>
+  <div class="header-top">
+    <div class="container header-top-inner">
+      <a class="brand" href="{% url 'documents:home' %}">
+        <span class="seal" aria-hidden="true">SEAL</span>
+        <span class="brand-text"><strong>{{ BARANGAY.NAME }}</strong><span>e-Services · Document Requests</span></span>
+      </a>
+      <div class="account account-desktop">{% include "partials/account_nav.html" %}</div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        {% include "partials/icon.html" with name="menu" %} Menu
+      </button>
+    </div>
   </div>
+  <nav class="subnav" id="site-nav" aria-label="Main">
+    <div class="container subnav-inner">
+      <div class="nav-links">
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'documents:staff_queue' %}" {% if request.resolver_match.url_name == 'staff_queue' or request.resolver_match.url_name == 'staff_detail' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="list" %} Request Queue</a>
+          <a href="{% url 'documents:staff_records' %}" {% if request.resolver_match.url_name == 'staff_records' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="check-circle" %} Completed Records</a>
+        {% elif user.is_authenticated %}
+          <a href="{% url 'documents:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="home" %} My Requests</a>
+          <a href="{% url 'documents:request_new' %}" {% if request.resolver_match.url_name == 'request_new' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="plus" %} New Request</a>
+          <a href="{% url 'documents:track' %}" {% if request.resolver_match.url_name == 'track' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="search" %} Track a Request</a>
+        {% else %}
+          <a href="{% url 'documents:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="home" %} Home</a>
+          <a href="{% url 'documents:services' %}" {% if request.resolver_match.url_name == 'services' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="file" %} Services &amp; Fees</a>
+          <a href="{% url 'documents:how_it_works' %}" {% if request.resolver_match.url_name == 'how_it_works' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="help" %} How It Works</a>
+          <a href="{% url 'documents:track' %}" {% if request.resolver_match.url_name == 'track' %}aria-current="page"{% endif %}>{% include "partials/icon.html" with name="search" %} Track a Request</a>
+        {% endif %}
+      </div>
+      <div class="account account-mobile">{% include "partials/account_nav.html" %}</div>
+    </div>
+  </nav>
 </header>
 
 <main id="main" tabindex="-1">
