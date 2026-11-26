@@ -3,10 +3,10 @@
   "use strict";
   /* ---------- mobile menu ---------- */
   var toggle = document.querySelector(".nav-toggle");
-  var header = document.querySelector(".site-header");
-  if (toggle && header) {
+  var nav = document.getElementById("site-nav");
+  if (toggle && nav) {
     toggle.addEventListener("click", function () {
-      var open = header.classList.toggle("menu-open");
+      var open = nav.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
     });
   }
